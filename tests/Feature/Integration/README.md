@@ -47,3 +47,4 @@ Integration tests written, review comments, merge history, release notes and dem
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-05 | Add `OnlinePaymentFlowTest` integration test template (skipped until Payments & Notifications merge) | TBD | @alcaraztristan |
