@@ -491,4 +491,74 @@ class OrdersModuleTest extends TestCase
         $this->assertSame(Order::SHIPPED, $order->fresh()->status);
         $this->assertTrue($service->hasPurchased($customer->id, $product->id));
     }
+
+    public function test_update_status_cancel_from_paid_fires_event_once_and_blocks_duplicate_cancel(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $product = Product::firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+
+        $order = Order::where('user_id', $customer->id)->firstOrFail();
+        $service = app(OrderServiceInterface::class);
+        $service->updateStatus($order->id, Order::PAID);
+
+        Event::fake([OrderCancelled::class]);
+
+        $service->updateStatus($order->id, Order::CANCELLED);
+
+        $this->assertSame(Order::CANCELLED, $order->fresh()->status);
+        Event::assertDispatchedTimes(OrderCancelled::class, 1);
+
+        $this->expectException(InvalidArgumentException::class);
+        $service->updateStatus($order->id, Order::CANCELLED);
+    }
+
+    public function test_admin_can_follow_full_transition_map_and_reject_unknown_status(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $admin = User::where('email', 'admin@shop.test')->firstOrFail();
+        $product = Product::firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+
+        $order = Order::where('user_id', $customer->id)->firstOrFail();
+
+        foreach ([Order::PAID, Order::SHIPPED, Order::COMPLETED] as $nextStatus) {
+            $this->actingAs($admin)
+                ->from(route('admin.orders.show', $order))
+                ->patch(route('admin.orders.status', $order), ['status' => $nextStatus])
+                ->assertRedirect(route('admin.orders.show', $order))
+                ->assertSessionHas('success');
+
+            $this->assertSame($nextStatus, $order->fresh()->status);
+        }
+
+        // Unknown status is rejected by validation
+        $this->actingAs($admin)
+            ->from(route('admin.orders.show', $order))
+            ->patch(route('admin.orders.status', $order), ['status' => 'unknown_state'])
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame(Order::COMPLETED, $order->fresh()->status);
+    }
+
+    public function test_checkout_blocks_deactivated_product_and_redirects_to_cart(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $product = Product::firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
+        $product->update(['is_active' => false]);
+
+        $this->actingAs($customer)
+            ->post(route('checkout.store'), ['payment_method' => 'cod'])
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('error', fn (string $message) => str_contains($message, $product->name));
+
+        $this->assertDatabaseCount('orders', 0);
+    }
 }

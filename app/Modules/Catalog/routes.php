@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Catalog\Http\Controllers\AdminProductController;
 use App\Modules\Catalog\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,8 +12,9 @@ Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name
 // TODO (Catalog team): category page
 // Route::get('/categories/{category:slug}', [ProductController::class, 'category'])->name('catalog.category');
 
-// TODO (Catalog team): admin product and category management
-// Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-//     Route::resource('products', AdminProductController::class);
-//     Route::resource('categories', AdminCategoryController::class);
-// });
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('products', AdminProductController::class)->except(['show']);
+
+    // TODO (Catalog team): admin category management
+    // Route::resource('categories', AdminCategoryController::class);
+});

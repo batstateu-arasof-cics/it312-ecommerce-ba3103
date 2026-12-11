@@ -26,7 +26,7 @@ Categories, product listing, product detail page, and admin product management w
 
 **Your work: Must items (graded)**
 - [ ] 1. Category page (`/categories/{slug}`) and working links in the sidebar
-- [ ] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
+- [x] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
 - [ ] 3. Product image upload to `storage/app/public/products`; update `Product::imageUrl()`
 - [ ] 4. Admin category create, edit, delete + feature tests for the admin pages
 
@@ -64,13 +64,25 @@ Categories, product listing, product detail page, and admin product management w
 | --- | --- | --- | --- |
 | GET | `/products` | `ProductController@index` | — |
 | GET | `/products/{product:slug}` | `ProductController@show` | — |
+| GET | `/admin/products` | `AdminProductController@index` | auth, admin |
+| GET | `/admin/products/create` | `AdminProductController@create` | auth, admin |
+| POST | `/admin/products` | `AdminProductController@store` | auth, admin |
+| GET | `/admin/products/{product}/edit` | `AdminProductController@edit` | auth, admin |
+| PUT/PATCH | `/admin/products/{product}` | `AdminProductController@update` | auth, admin |
+| DELETE | `/admin/products/{product}` | `AdminProductController@destroy` (deactivate) | auth, admin |
 
 ## Setup and testing
 - Seeded data: 4 categories, 12 products
 - Manual test: open `/products`, open a product, check price and stock
-- Automated tests:
+- Admin products: log in as `admin@shop.test`, open `/admin/products`, create a product, edit its price, deactivate it, and verify its public detail page returns 404. Reactivate it through Edit.
+- Validation: existing category required; name required (maximum 200 characters); price greater than zero with at most 2 decimal places; starting stock a non-negative integer on creation. Slugs are generated from names with numeric suffixes for duplicates and updated when a product is renamed.
+- The admin list includes active and inactive products, paginated at 12 rows. Deactivation preserves the product record. Edit never changes existing stock; Inventory owns subsequent stock changes.
+- All admin product routes require authentication and the admin role. Customers receive 403; guests are redirected to login. Forms retain valid values after validation errors.
+- Automated tests: `php artisan test tests/Feature/Catalog/AdminProductTest.php` (11 passed, 133 assertions).
+- Full suite on this branch: `php artisan test` (73 passed, 1 intentionally skipped integration test, 2026-12-10).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Implement Must 2: protected admin product list/create/edit/deactivate, validation, unique generated slugs, starting-stock-only creation, retained forms, pagination, and 11 feature tests | Pending | JOHN MARIE GOMEZ (@24-77400-design) |
