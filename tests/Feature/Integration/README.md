@@ -8,7 +8,14 @@
 | | |
 | --- | --- |
 | Group GitHub account | @alcaraztristan |
-| Members | 5 (names are in the class tracker) |
+| Shared fork (`origin`) | `https://github.com/alcaraztristan/it312-ecommerce-ba3103` |
+| Collaborators (5) | @alcaraztristan (Lead / Repo Admin), @synxxx-ctrl, @ahhjay123, @Krizpydonut, @Cof-kel |
+
+## Shared Fork Workflow
+1. **Local setup (PHP 8.3+):** Clone `origin` (`alcaraztristan/it312-ecommerce-ba3103`), add `upstream` (`batstateu-arasof-cics/it312-ecommerce-ba3103`), and set `git config user.name` and `user.email` to your own GitHub account.
+2. **Daily PR QA (Groups 2–9):** Groupmates fetch upstream PRs locally (`git fetch upstream pull/<PR#>/head:pr-<PR#>`), run `php artisan migrate:fresh --seed`, `php artisan test`, and click-through checks via `php artisan serve`, then report findings to @alcaraztristan and delete the local `pr-<PR#>` branch. @alcaraztristan posts official reviews and merges Groups 2–9 PRs into `develop`.
+3. **Group 1 PRs:** Sync `develop` from `upstream/develop`, branch off `develop` (`feature/platform-*`), edit only Group 1 files (`tests/Feature/Integration/`, `tests/Feature/StarterFlowTest.php`, `.github/workflows/`, `docs/FAQ.md`, `CHANGELOG.md`), and never stage `composer.lock`, `.env`, or `database/database.sqlite`. Open PRs from `alcaraztristan/it312-ecommerce-ba3103` to `batstateu-arasof-cics/it312-ecommerce-ba3103` (`develop`) for @6MrRobot9 to review and merge.
+4. **Pint CI note (Stretch):** `./vendor/bin/pint --test` currently fails on pre-existing/merged files outside Group 1's scope, so adding a blocking Pint step in `.github/workflows/tests.yml` is deferred until existing modules pass without cross-module edits.
 
 ## Scope
 Platform team owns the integration of all modules. It reviews, tests and merges every pull request into `develop`, keeps CI green, flags merge conflicts, and publishes two releases (checkpoint and final). It does not own a module; its code is the integration test suite and the CI setup.
@@ -47,3 +54,4 @@ Integration tests written, review comments, merge history, release notes and dem
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-11 | Document Group 1 shared fork workflow, collaborator handles, and Pint CI status | #75 | @Cof-kel |
