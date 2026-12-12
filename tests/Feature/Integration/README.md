@@ -47,3 +47,4 @@ Integration tests written, review comments, merge history, release notes and dem
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-12 | Enable `OnlinePaymentFlowTest` integration test (Payments Must 1-4 & PaymentConfirmed merged) | #45 | @alcaraztristan |
