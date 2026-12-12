@@ -25,8 +25,6 @@ class CancelOrderFlowTest extends TestCase
 
     public function test_cancelling_an_order_restores_stock_and_notifies_the_customer(): void
     {
-        $this->markTestSkipped('Enable after Orders team Must 2, Inventory team Must 1 and Notifications team Must 2 are merged.');
-
         // Arrange: a customer with one order for 2 units
         $customer = User::where('email', 'customer@shop.test')->first();
         $product = Product::first();
