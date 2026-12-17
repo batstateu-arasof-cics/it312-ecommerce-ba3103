@@ -26,5 +26,10 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      - name: Check code style (Pint, non-blocking)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: ./vendor/bin/pint --test
+
       - name: Run tests
         run: php artisan test
